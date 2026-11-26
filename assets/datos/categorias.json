@@ -1,0 +1,128 @@
+{
+ "familia": {
+  "titulo": "Familia",
+  "descripcion": "Aprende los nombres de los miembros de la familia",
+  "icono": "👪",
+  "color": "naranja",
+  "lecciones": [
+   {
+    "id": 1,
+    "titulo": "Familia",
+    "palabras": 5
+   },
+   {
+    "id": 2,
+    "titulo": "Familia extendida",
+    "palabras": 6
+   },
+   {
+    "id": 3,
+    "titulo": "Más familiares",
+    "palabras": 8
+   },
+   {
+    "id": 4,
+    "titulo": "Personas",
+    "palabras": 8
+   },
+   {
+    "id": 5,
+    "titulo": "Repaso",
+    "final": true
+   }
+  ]
+ },
+ "colores": {
+  "titulo": "Colores",
+  "descripcion": "Descubre los colores en náhuatl",
+  "icono": "🎨",
+  "color": "morado",
+  "lecciones": [
+   {
+    "id": 1,
+    "titulo": "Colores básicos",
+    "palabras": 5
+   },
+   {
+    "id": 2,
+    "titulo": "Colores secundarios",
+    "palabras": 6
+   },
+   {
+    "id": 3,
+    "titulo": "Repaso general",
+    "final": true
+   }
+  ]
+ },
+ "numeros": {
+  "titulo": "Números",
+  "descripcion": "Aprende a contar en náhuatl",
+  "icono": "🔢",
+  "color": "azul",
+  "lecciones": [
+   {
+    "id": 1,
+    "titulo": "Del 1 al 5",
+    "palabras": 5
+   },
+   {
+    "id": 2,
+    "titulo": "Del 6 al 10",
+    "palabras": 5
+   },
+   {
+    "id": 3,
+    "titulo": "Del 11 al 15",
+    "palabras": 5
+   },
+   {
+    "id": 4,
+    "titulo": "Del 16 al 20",
+    "palabras": 5
+   },
+   {
+    "id": 5,
+    "titulo": "Repaso general",
+    "final": true
+   }
+  ]
+ },
+ "frases": {
+  "titulo": "Frases comunes",
+  "descripcion": "Aprende unas frases en náhuatl",
+  "icono": "💬",
+  "color": "verde",
+  "lecciones": [
+   {
+    "id": 1,
+    "titulo": "Saludos",
+    "palabras": 5,
+    "icono": "mano"
+   },
+   {
+    "id": 2,
+    "titulo": "Conversación",
+    "palabras": 7,
+    "icono": "conversacion"
+   },
+   {
+    "id": 3,
+    "titulo": "Expresiones",
+    "palabras": 10,
+    "icono": "triste"
+   },
+   {
+    "id": 4,
+    "titulo": "Despedida",
+    "palabras": 5,
+    "icono": "mano"
+   },
+   {
+    "id": 5,
+    "titulo": "Repaso general",
+    "final": true
+   }
+  ]
+ }
+}
