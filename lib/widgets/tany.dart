@@ -41,26 +41,14 @@ class _TanyState extends State<Tany> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final entrada = CurvedAnimation(parent: _entrada, curve: Curves.elasticOut);
+    // Tany ocupa solo su tamaño; el globo flota arriba de ella sin empujar ni encimar el diseño
     return SizedBox(
       width: widget.tam,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      height: widget.tam,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
         children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (child, a) => ScaleTransition(
-              scale: a,
-              alignment: Alignment.bottomCenter,
-              child: FadeTransition(opacity: a, child: child),
-            ),
-            child: widget.mensaje == null
-                ? SizedBox(key: const ValueKey('sin-globo'), height: widget.tam * .02)
-                : Padding(
-                    key: ValueKey(widget.mensaje),
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: GloboTany(widget.mensaje!),
-                  ),
-          ),
           AnimatedBuilder(
             animation: Listenable.merge([_flotar, _entrada]),
             builder: (context, hijo) => Transform.translate(
@@ -73,6 +61,20 @@ class _TanyState extends State<Tany> with TickerProviderStateMixin {
               height: widget.tam,
               fit: BoxFit.contain,
               filterQuality: FilterQuality.medium,
+            ),
+          ),
+          Positioned(
+            bottom: widget.tam + 2,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, a) => ScaleTransition(
+                scale: a,
+                alignment: Alignment.bottomCenter,
+                child: FadeTransition(opacity: a, child: child),
+              ),
+              child: widget.mensaje == null
+                  ? const SizedBox.shrink(key: ValueKey('sin-globo'))
+                  : GloboTany(widget.mensaje!, key: ValueKey(widget.mensaje)),
             ),
           ),
         ],
@@ -94,7 +96,7 @@ class GloboTany extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          constraints: const BoxConstraints(maxWidth: 240),
+          constraints: const BoxConstraints(maxWidth: 220),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: fondo,

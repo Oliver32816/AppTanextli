@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Internet: APIs, audios y progreso en el servidor de Tanextli -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Micrófono: "Escucha y repite" en las lecciones -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:label="Tanextli"

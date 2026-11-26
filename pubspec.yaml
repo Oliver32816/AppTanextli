@@ -21,6 +21,8 @@ dependencies:
   audioplayers: ^6.1.0
   # Logo de Tanextli (mismo SVG de la web)
   flutter_svg: ^2.0.16
+  # Micrófono para "Escucha y repite" (la grabación no se guarda, es solo para practicar)
+  record: ^6.0.0
 
 dev_dependencies:
   flutter_test:

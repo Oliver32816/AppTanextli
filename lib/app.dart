@@ -12,6 +12,7 @@ import 'pantallas/cargando.dart';
 import 'pantallas/categoria/pantalla_categoria_intro.dart';
 import 'pantallas/categoria/pantalla_lecciones.dart';
 import 'pantallas/en_construccion.dart';
+import 'pantallas/leccion/pantalla_leccion.dart';
 import 'pantallas/menu/pantalla_menu.dart';
 import 'servicios/sesion.dart';
 import 'servicios/tema.dart';
@@ -54,7 +55,10 @@ GoRouter _crearRutas(Sesion sesion) => GoRouter(
             ),
             GoRoute(
               path: 'leccion/:leccionId',
-              builder: (context, state) => const PantallaEnConstruccion(titulo: 'Lección', fase: 'fase 3'),
+              builder: (context, state) => PantallaLeccion(
+                categoriaId: state.pathParameters['id']!,
+                leccionId: int.tryParse(state.pathParameters['leccionId'] ?? '') ?? 0,
+              ),
             ),
           ],
         ),
