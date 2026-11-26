@@ -11,8 +11,11 @@ import '../../servicios/progreso.dart';
 import '../../tema/colores.dart';
 import '../../widgets/comunes.dart';
 import '../../widgets/tany.dart';
+import 'barra_resultado.dart';
 import 'fases.dart';
+import 'paso_color.dart';
 import 'paso_escucha.dart';
+import 'paso_opcion.dart';
 import 'paso_pendiente.dart';
 import 'resumen.dart';
 
@@ -118,7 +121,7 @@ class _ReproductorState extends State<_Reproductor> {
   // primerIntento: true si acertó a la primera (cuenta para la precisión)
   void _avanzar(bool primerIntento) {
     final fase = _fases[_indice];
-    if (fase.tipo == 'pendiente' || fase.tipo != 'escuchar' && !_soportada(fase)) _huboPendientes = true;
+    if (!_soportada(fase)) _huboPendientes = true; // actividad saltada: la lección no se guarda
     setState(() {
       if (primerIntento) {
         _aciertosPrimero++;
@@ -148,12 +151,18 @@ class _ReproductorState extends State<_Reproductor> {
   }
 
   // Pasos que ya están en Flutter (se van agregando en las partes 3B, 3C y 3D)
-  bool _soportada(Fase f) => f.tipo == 'escuchar';
+  static const _yaEnFlutter = {'escuchar', 'opcion', 'escuchaElige', 'leeElige', 'leeNahuatl', 'color'};
+  bool _soportada(Fase f) => _yaEnFlutter.contains(f.tipo);
 
   Widget _paso(Fase fase) {
     if (fase.tipo == 'escuchar') {
       return PasoEscucha(fase: fase, onContinuar: _avanzar, saludo: _indice == 0 ? _saludo : null, primero: _indice == 0);
     }
+    final saludo = _indice == 0 ? _saludo : null;
+    if (const ['opcion', 'escuchaElige', 'leeElige', 'leeNahuatl'].contains(fase.tipo)) {
+      return PasoOpcion(fase: fase, onSiguiente: _avanzar, saludo: saludo);
+    }
+    if (fase.tipo == 'color') return PasoColor(fase: fase, onSiguiente: _avanzar, saludo: saludo);
     return PasoPendiente(fase: fase, onSaltar: () => _avanzar(false));
   }
 
@@ -164,7 +173,9 @@ class _ReproductorState extends State<_Reproductor> {
     final progreso = total == 0 ? 0.0 : _indice / total;
     final titulo = widget.leccion.esFinal ? widget.leccion.titulo : 'Lección ${widget.leccion.id}: ${widget.leccion.titulo}';
 
-    return Scaffold(
+    return ContextoLeccion(
+      esRepaso: widget.leccion.esFinal,
+      child: Scaffold(
       body: Stack(
         children: [
           const Positioned.fill(child: FondoDecorativo()),
@@ -249,6 +260,7 @@ class _ReproductorState extends State<_Reproductor> {
           ),
         ],
       ),
+    ),
     );
   }
 }
