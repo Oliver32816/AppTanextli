@@ -46,23 +46,35 @@ class _PantallaAuthState extends State<PantallaAuth> {
   bool _aceptaTerminos = false;
   bool _cargando = false;
   String? _mensaje;
-  String? _globo = '¡Hola! Inicia sesión para seguir aprendiendo náhuatl';
+  String? _globo;
+  String _estadoTany = 'reposo';
+  List<double>? _mirada;
   Timer? _tGlobo;
 
-  void _decir(String? texto, [int ms = 3000]) {
+  // Tany reacciona un rato (con globo y expresión) y luego vuelve a reposo (como useMascota de la web)
+  void _decir(String? texto, [int ms = 3000, String estado = 'reposo']) {
     _tGlobo?.cancel();
-    setState(() => _globo = texto);
-    if (texto != null) {
-      _tGlobo = Timer(Duration(milliseconds: ms), () {
-        if (mounted) setState(() => _globo = null);
-      });
-    }
+    setState(() {
+      _globo = texto;
+      _estadoTany = estado;
+    });
+    _tGlobo = Timer(Duration(milliseconds: ms), () {
+      if (mounted) {
+        setState(() {
+          _globo = null;
+          _estadoTany = 'reposo';
+        });
+      }
+    });
   }
 
   @override
   void initState() {
     super.initState();
-    _decir(_globo, 5000);
+    // Al abrir la pantalla Tany saluda con un globo
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _decir('¡Hola! Inicia sesión para seguir aprendiendo náhuatl', 5000, 'saludando'),
+    );
   }
 
   @override
@@ -79,7 +91,7 @@ class _PantallaAuthState extends State<PantallaAuth> {
       _esRegistro = !_esRegistro;
       _mensaje = null;
     });
-    _decir(_esRegistro ? '¡Crea tu cuenta!' : '¡Qué bueno verte de nuevo!', 2500);
+    _decir(_esRegistro ? '¡Crea tu cuenta!' : '¡Qué bueno verte de nuevo!', 2500, 'feliz');
   }
 
   Future<void> _enviar() async {
@@ -94,7 +106,7 @@ class _PantallaAuthState extends State<PantallaAuth> {
     if (_esRegistro && !_correoValido.hasMatch(correo)) {
       setState(() => _mensaje =
           'Escribe un correo electrónico real (por ejemplo, nombre@gmail.com). Te enviaremos un código para confirmarlo.');
-      _decir('Revisa tu correo', 3500);
+      _decir('Revisa tu correo', 3500, 'pensando');
       return;
     }
     if (_esRegistro && _password.text.length < 8) {
@@ -103,18 +115,19 @@ class _PantallaAuthState extends State<PantallaAuth> {
     }
     if (_esRegistro && !_aceptaTerminos) {
       setState(() => _mensaje = 'Para crear tu cuenta acepta los Términos y condiciones y el Aviso de privacidad.');
-      _decir('Falta aceptar los términos', 3500);
+      _decir('Falta aceptar los términos', 3500, 'pensando');
       return;
     }
 
     setState(() => _cargando = true);
-    _decir('Un momento…', 10000);
+    _decir('Un momento…', 10000, 'pensando');
     try {
       if (_esRegistro) {
         await Sesion.instancia.registrar(_nombre.text.trim(), correo, _password.text);
       } else {
         await Sesion.instancia.iniciarSesion(correo, _password.text);
       }
+      if (mounted) _decir(_esRegistro ? '¡Cuenta creada!' : '¡Bienvenido!', 2500, 'celebrando');
       // Sesion avisa al router y la app pasa sola al menú (o a verificar el correo)
     } on ErrorApi catch (e) {
       if (!mounted) return;
@@ -127,7 +140,7 @@ class _PantallaAuthState extends State<PantallaAuth> {
           _mensaje = e.mensaje;
         }
       });
-      _decir(_esRegistro ? 'Revisa tus datos' : 'No encontré tu cuenta', 4000);
+      _decir(_esRegistro ? 'Revisa tus datos' : 'No encontré tu cuenta', 4000, 'error');
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -156,7 +169,12 @@ class _PantallaAuthState extends State<PantallaAuth> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      _EscenaTany(globo: _globo),
+                      _EscenaTany(
+                        globo: _globo,
+                        estado: _estadoTany,
+                        mirada: _mirada,
+                        onDespertar: () => _decir('¡Uy! Me quedé dormida… ¡ya desperté!', 3000, 'sorprendida'),
+                      ),
                       Aparecer(
                         child: Container(
                           padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
@@ -180,7 +198,7 @@ class _PantallaAuthState extends State<PantallaAuth> {
                                         _recuperando = false;
                                         _mensaje = null;
                                       });
-                                      _decir('¡Qué bueno verte de nuevo!', 2500);
+                                      _decir('¡Qué bueno verte de nuevo!', 2500, 'feliz');
                                     },
                                   )
                                 : _formulario(context),
@@ -258,7 +276,13 @@ class _PantallaAuthState extends State<PantallaAuth> {
         const SizedBox(height: 18),
         Aparecer(
           retraso: 3,
-          child: Column(
+          // Mientras escribe, Tany escucha y mira hacia el formulario
+          child: Focus(
+            onFocusChange: (enfocado) {
+              setState(() => _mirada = enfocado ? const [4, 1] : null);
+              if (enfocado) _decir(null, 4000, 'escuchando');
+            },
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (_esRegistro) ...[
@@ -268,7 +292,6 @@ class _PantallaAuthState extends State<PantallaAuth> {
                   maxLength: 80,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.nickname],
-                  onTap: () => _decir(null),
                   decoration: const InputDecoration(
                     hintText: '¿Cómo te llamas?',
                     prefixIcon: Icon(Icons.person_outline_rounded),
@@ -302,7 +325,7 @@ class _PantallaAuthState extends State<PantallaAuth> {
                           _recuperando = true;
                           _mensaje = null;
                         });
-                        _decir('Te ayudo a recuperarla', 3000);
+                        _decir('Te ayudo a recuperarla', 3000, 'curiosa');
                       },
                       child: Text('¿La olvidaste?', style: TextStyle(color: tx.primario, fontWeight: FontWeight.w700)),
                     ),
@@ -375,6 +398,7 @@ class _PantallaAuthState extends State<PantallaAuth> {
               ),
             ],
           ),
+          ),
         ),
         const SizedBox(height: 16),
         Aparecer(
@@ -438,8 +462,11 @@ class _Etiqueta extends StatelessWidget {
 
 // ---------- Escena: Tany sobre un orbe con tres burbujas de palabras que cambian por turnos ----------
 class _EscenaTany extends StatefulWidget {
-  const _EscenaTany({required this.globo});
+  const _EscenaTany({required this.globo, required this.estado, this.mirada, this.onDespertar});
   final String? globo;
+  final String estado;
+  final List<double>? mirada;
+  final VoidCallback? onDespertar;
 
   @override
   State<_EscenaTany> createState() => _EscenaTanyState();
@@ -548,7 +575,17 @@ class _EscenaTanyState extends State<_EscenaTany> with SingleTickerProviderState
           Positioned(top: 104, right: 0, child: _burbuja(0)),
           Positioned(top: 150, left: 0, child: _burbuja(1)),
           Positioned(bottom: 10, right: 8, child: _burbuja(2)),
-          Positioned(bottom: 0, child: Tany(tam: 190, mensaje: widget.globo)),
+          Positioned(
+            bottom: 0,
+            child: Tany(
+              tam: 190,
+              mensaje: widget.globo,
+              estado: widget.estado,
+              mirada: widget.mirada,
+              entrada: 'rebote',
+              onDespertar: widget.onDespertar,
+            ),
+          ),
         ],
       ),
     );

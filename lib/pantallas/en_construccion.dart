@@ -25,7 +25,7 @@ class PantallaEnConstruccion extends StatelessWidget {
               children: [
                 const BarraSuperior(regresar: true),
                 const SizedBox(height: 30),
-                const Center(child: Tany(tam: 200, mensaje: '¡Estoy preparando esta sección para ti!')),
+                const Center(child: Tany(tam: 200, rutina: 'configuracion', mensaje: '¡Estoy preparando esta sección para ti!')),
                 const SizedBox(height: 18),
                 Text(titulo,
                     textAlign: TextAlign.center,

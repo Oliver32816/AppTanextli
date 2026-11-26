@@ -21,6 +21,7 @@ import 'paso_escucha.dart';
 import 'paso_familia.dart';
 import 'paso_opcion.dart';
 import 'pantallas_repaso.dart';
+import 'piezas.dart';
 import 'paso_pendiente.dart';
 import 'paso_unir.dart';
 import 'resumen.dart';
@@ -50,7 +51,7 @@ class _PantallaLeccionState extends State<PantallaLeccion> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Tany(tam: 180, mensaje: 'Esta lección estará lista muy pronto.'),
+                const Tany(tam: 180, estado: 'timida', mensaje: 'Esta lección estará lista muy pronto.'),
                 const SizedBox(height: 16),
                 FilledButton(onPressed: volver, child: const Text('Volver a las lecciones')),
               ],
@@ -283,7 +284,9 @@ class _ReproductorState extends State<_Reproductor> {
     final titulo = widget.leccion.esFinal ? widget.leccion.titulo : 'Lección ${widget.leccion.id}: ${widget.leccion.titulo}';
     final claveContenido = _enIntro ? 'inicio' : (_terminado ? 'fin' : 'paso-$_indice');
 
-    return ContextoLeccion(
+    return RutinaLeccion(
+      rutina: const ['familia', 'colores', 'numeros', 'frases'].contains(widget.categoriaId) ? widget.categoriaId : 'leccion',
+      child: ContextoLeccion(
       esRepaso: _esRepaso,
       child: PopScope(
         // En el repaso, "atrás" dentro de una actividad regresa a las tarjetas
@@ -371,6 +374,7 @@ class _ReproductorState extends State<_Reproductor> {
           ),
         ),
       ),
+    ),
     );
   }
 }

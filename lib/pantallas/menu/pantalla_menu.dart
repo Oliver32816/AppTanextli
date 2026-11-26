@@ -294,7 +294,7 @@ class _Hero extends StatelessWidget {
                       const Positioned(top: 40, left: 30, child: _Chispa(retraso: 0)),
                       const Positioned(top: 90, right: 26, child: _Chispa(retraso: 1)),
                       const Positioned(bottom: 60, left: 50, child: _Chispa(retraso: 2)),
-                      Positioned(bottom: 0, child: Tany(tam: 190, mensaje: globo)),
+                      Positioned(bottom: 0, child: Tany(tam: 190, mensaje: globo, rutina: 'menu', entrada: 'asomar')),
                     ],
                   ),
                 ),

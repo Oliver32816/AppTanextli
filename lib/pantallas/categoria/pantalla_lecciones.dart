@@ -10,6 +10,7 @@ import '../../widgets/barra_superior.dart';
 import '../../widgets/comunes.dart';
 import '../../widgets/menu_lateral.dart';
 import '../../widgets/tany.dart';
+import '../../widgets/tany/estados.dart';
 import 'iconos_categoria.dart';
 
 class PantallaLecciones extends StatelessWidget {
@@ -89,7 +90,13 @@ class PantallaLecciones extends StatelessWidget {
                               height: 210,
                               child: Align(
                                 alignment: Alignment.bottomCenter,
-                                child: TanyHablando(key: ValueKey('lecciones-$categoriaId'), grupo: 'categoria', tam: 130),
+                                child: TanyHablando(
+                                  key: ValueKey('lecciones-$categoriaId'),
+                                  grupo: 'categoria',
+                                  tam: 130,
+                                  rutina: rutinasTany.containsKey(categoriaId) ? categoriaId : 'categoria',
+                                  entrada: entradaPorCategoria[categoriaId] ?? 'deslizar',
+                                ),
                               ),
                             ),
                           ],

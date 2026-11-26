@@ -8,6 +8,7 @@ import 'app.dart';
 import 'servicios/almacen.dart';
 import 'servicios/contenido.dart';
 import 'servicios/tema.dart';
+import 'widgets/tany/capas.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +19,7 @@ Future<void> main() async {
     await Contenido.cargar().timeout(const Duration(seconds: 10));
     debugPrint('[Tanextli] 3/3 tema…');
     ControlTema.instancia.iniciar();
+    CapasTany.cargar(); // las capas de Tany se preparan mientras abre la app
     debugPrint('[Tanextli] listo, abriendo la app');
     runApp(const TanextliApp());
   } catch (error, pila) {

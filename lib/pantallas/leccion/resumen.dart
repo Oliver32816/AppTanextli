@@ -67,7 +67,7 @@ class ResumenLeccion extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 8),
-        TanyHablando(grupo: esFinal ? 'finRepaso' : 'finLeccion', tam: 190, ms: 6000),
+        TanyHablando(grupo: esFinal ? 'finRepaso' : 'finLeccion', tam: 190, ms: 6000, estado: 'celebra', entrada: 'zoom'),
         const SizedBox(height: 14),
         Aparecer(
           child: Text('¡Completaste la lección!',

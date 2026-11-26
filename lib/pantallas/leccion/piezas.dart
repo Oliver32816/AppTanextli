@@ -6,17 +6,38 @@ import '../../servicios/audios.dart';
 import '../../tema/colores.dart';
 import '../../widgets/tany.dart';
 
+// Rutina de Tany en la lección: la de su categoría (familia, colores, números, frases)
+class RutinaLeccion extends InheritedWidget {
+  const RutinaLeccion({super.key, required this.rutina, required super.child});
+  final String rutina;
+
+  static String de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RutinaLeccion>()?.rutina ?? 'leccion';
+
+  @override
+  bool updateShouldNotify(RutinaLeccion old) => old.rutina != rutina;
+}
+
 // Tany arriba de la actividad con su globo (espacio fijo para que la actividad no brinque)
 class ZonaTany extends StatelessWidget {
-  const ZonaTany({super.key, this.mensaje, this.alto = 200, this.tam = 110});
+  const ZonaTany({super.key, this.mensaje, this.estado, this.alto = 200, this.tam = 110});
   final String? mensaje;
+  final String? estado; // si no se pone, usa la rutina de la categoría
   final double alto;
   final double tam;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         height: alto,
-        child: Align(alignment: Alignment.bottomCenter, child: Tany(tam: tam, mensaje: mensaje)),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Tany(
+            tam: tam,
+            mensaje: mensaje,
+            estado: estado,
+            rutina: estado == null ? RutinaLeccion.de(context) : null,
+          ),
+        ),
       );
 }
 

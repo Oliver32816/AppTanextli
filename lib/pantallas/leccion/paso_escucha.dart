@@ -139,7 +139,15 @@ class _PasoEscuchaState extends State<PasoEscucha> with SingleTickerProviderStat
 
     return Column(
       children: [
-        ZonaTany(mensaje: globo),
+        ZonaTany(
+          mensaje: globo,
+          estado: switch (_grabacion) {
+            'lista' || 'permitido' => 'feliz',
+            'error' => 'animo',
+            'grabando' => 'escucha',
+            _ => null,
+          },
+        ),
         const SizedBox(height: 8),
         TarjetaPaso(
           child: Column(

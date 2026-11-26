@@ -17,6 +17,7 @@ import 'pantallas/menu/pantalla_menu.dart';
 import 'servicios/sesion.dart';
 import 'servicios/tema.dart';
 import 'tema/colores.dart';
+import 'widgets/tany.dart';
 
 const _rutasDeAcceso = ['/cargando', '/entrar', '/cambiar-password', '/verificar-correo'];
 const _rutasPublicas = ['/terminos', '/privacidad'];
@@ -128,6 +129,12 @@ class _TanextliAppState extends State<TanextliApp> {
         darkTheme: construirTema(TxColores.noche),
         themeMode: ControlTema.instancia.modo,
         routerConfig: _rutas,
+        // Cualquier toque cuenta como actividad (Tany se duerme tras 20 s sin tocar la pantalla)
+        builder: (context, hijo) => Listener(
+          onPointerDown: (_) => ActividadTany.tocar(),
+          onPointerMove: (_) => ActividadTany.tocar(),
+          child: hijo ?? const SizedBox.shrink(),
+        ),
         locale: const Locale('es', 'MX'),
         supportedLocales: const [Locale('es', 'MX'), Locale('es'), Locale('en')],
         localizationsDelegates: const [

@@ -10,6 +10,7 @@ import '../../widgets/barra_superior.dart';
 import '../../widgets/comunes.dart';
 import '../../widgets/menu_lateral.dart';
 import '../../widgets/tany.dart';
+import '../../widgets/tany/estados.dart';
 
 class PantallaCategoriaIntro extends StatelessWidget {
   const PantallaCategoriaIntro({super.key, required this.categoriaId});
@@ -79,7 +80,13 @@ class PantallaCategoriaIntro extends StatelessWidget {
                   height: 230,
                   child: Align(
                     alignment: Alignment.bottomCenter,
-                    child: TanyHablando(key: ValueKey(categoriaId), grupo: 'categoria', tam: 150),
+                    child: TanyHablando(
+                      key: ValueKey(categoriaId),
+                      grupo: 'categoria',
+                      tam: 150,
+                      rutina: rutinasTany.containsKey(categoriaId) ? categoriaId : 'categoria',
+                      entrada: entradaPorCategoria[categoriaId] ?? 'deslizar',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),

@@ -208,7 +208,7 @@ class _ResumenRepasoState extends State<ResumenRepaso> {
     return Column(
       children: [
         const SizedBox(height: 8),
-        const TanyHablando(grupo: 'finRepaso', tam: 180, ms: 6000),
+        const TanyHablando(grupo: 'finRepaso', tam: 180, ms: 6000, estado: 'celebra', entrada: 'zoom'),
         const SizedBox(height: 12),
         Aparecer(
           child: Column(

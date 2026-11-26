@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../servicios/audios.dart';
 import '../../servicios/contenido.dart';
 import '../../tema/colores.dart';
+import '../../widgets/tany.dart';
 import 'utilidades.dart';
 
 const _titulosAcierto = ['¡Excelente!', '¡Muy bien!', '¡Perfecto!', '¡Bien hecho!', '¡Así se hace!', '¡Genial!', '¡Lo lograste!', '¡Correcto!'];
@@ -41,6 +42,14 @@ class _BarraResultadoState extends State<BarraResultado> {
   final _llave = GlobalKey();
   late final FraseTany? _frase = Contenido.frasesTany[VozTany.elegir(widget.correcto ? 'acierto' : 'error')];
   late final String _titulo = _armarTitulo();
+  // Reacciones que van rotando, para que no sea siempre la misma
+  late final String _estadoTany = widget.correcto
+      ? _estadosAcierto[_turnoAcierto++ % _estadosAcierto.length]
+      : _estadosError[_turnoError++ % _estadosError.length];
+  static const _estadosAcierto = ['feliz', 'emocionada', 'agradecida', 'orgullosa', 'celebra', 'baila'];
+  static const _estadosError = ['animo', 'timida', 'piensa'];
+  static int _turnoAcierto = 0;
+  static int _turnoError = 0;
 
   // El título es lo mismo que dice Tany (si la frase no trae texto, uno de los títulos escritos)
   String _armarTitulo() {
@@ -88,13 +97,7 @@ class _BarraResultadoState extends State<BarraResultado> {
           children: [
             Row(
               children: [
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: ok ? .3 : .8, end: 1),
-                  duration: Duration(milliseconds: ok ? 650 : 400),
-                  curve: ok ? Curves.elasticOut : Curves.easeOut,
-                  builder: (context, v, hijo) => Transform.scale(scale: v, child: hijo),
-                  child: Image.asset('assets/imagenes/tany.webp', width: 64, height: 64),
-                ),
+                Tany(tam: 78, estado: _estadoTany, entrada: ok ? 'zoom' : 'aparecer', dormir: false),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
