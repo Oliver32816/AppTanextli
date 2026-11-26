@@ -1,10 +1,12 @@
 // Tany, la mascota de Tanextli. En esta fase se usa su imagen completa con animación de flotar
 // y entrada con rebote; en la fase de Tany animada se arma por capas (ojos, cejas, boca, cola)
 // igual que components/MascotaAnimada.jsx de la web.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../servicios/audios.dart';
 import '../tema/colores.dart';
 
 class Tany extends StatefulWidget {
@@ -131,4 +133,44 @@ class _Colita extends CustomPainter {
 
   @override
   bool shouldRepaint(_Colita old) => old.fondo != fondo || old.borde != borde;
+}
+
+// Tany que dice una frase del grupo al abrir la pantalla (igual que useLobita de la web)
+// y muestra el texto en su globo durante unos segundos.
+class TanyHablando extends StatefulWidget {
+  const TanyHablando({super.key, required this.grupo, this.tam = 160, this.ms = 5000});
+  final String grupo;
+  final double tam;
+  final int ms;
+
+  @override
+  State<TanyHablando> createState() => _TanyHablandoState();
+}
+
+class _TanyHablandoState extends State<TanyHablando> {
+  String? _globo;
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    VozTany.decir([VozTany.elegir(widget.grupo)], onFrase: (f) {
+      if (!mounted || f.texto.isEmpty) return;
+      _t?.cancel();
+      setState(() => _globo = f.texto);
+      _t = Timer(Duration(milliseconds: widget.ms), () {
+        if (mounted) setState(() => _globo = null);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    Audios.detener();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Tany(tam: widget.tam, mensaje: _globo);
 }

@@ -49,6 +49,34 @@ class Audios {
 class VozTany {
   static const _claveVoz = 'tanextli_voz_tany';
   static bool _menuVisto = false;
+  static final Map<String, String> _ultima = {};
+
+  // Grupos de frases (services/vozLobita.js): cada vez una distinta, sin repetir la anterior
+  static const grupos = {
+    'categoria': ['estas-listo-para-empezar', 'a-divertirnos', 'me-encanta-ensenarte', 'estoy-para-ayudarte-en-lo-que-necesites'],
+    'inicioLeccion': ['excelente-comencemos', 'a-divertirnos', 'estas-listo-para-empezar'],
+    'escucha': ['escucha-con-atencion-y-repite-conmigo', 'escucha-atentamente-y-repite-la-respuesta'],
+    'avance': ['has-progresado', 'aprendes-rapidamente', 'excelente-muy-bien'],
+    'acierto': ['excelente-muy-bien', 'aprendes-rapidamente', 'has-progresado', 'me-encanta-ensenarte'],
+    'error': ['estuviste-cerca-vuelve-a-intentarlo', 'no-te-preocupes-intentalo-nuevamente', 'fallar-es-parte-del-proceso'],
+    'escritura': ['recuerda-como-lo-aprendimos'],
+    'finLeccion': ['racha-completa', 'has-progresado'],
+    'finRepaso': ['felicidades-completaste-el-repaso-general'],
+    'ayuda': ['estoy-para-ayudarte-en-lo-que-necesites'],
+    'perfil': ['has-progresado', 'aprendes-rapidamente', 'racha-completa'],
+    'perfil0': ['me-encanta-ensenarte', 'estoy-para-ayudarte-en-lo-que-necesites'],
+    'perfilPoco': ['aprendes-rapidamente'],
+    'perfilMedio': ['has-progresado'],
+    'perfilTodo': ['racha-completa'],
+  };
+
+  static String elegir(String grupo) {
+    final opciones = [...?grupos[grupo]]..shuffle();
+    if (opciones.isEmpty) return '';
+    final id = opciones.length > 1 && opciones.first == _ultima[grupo] ? opciones[1] : opciones.first;
+    _ultima[grupo] = id;
+    return id;
+  }
 
   static bool get activa => Almacen.texto(_claveVoz) != 'apagada';
   static Future<void> cambiar(bool activa) => Almacen.guardarTexto(_claveVoz, activa ? 'encendida' : 'apagada');

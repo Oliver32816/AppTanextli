@@ -9,9 +9,10 @@ import 'pantallas/auth/cambiar_password.dart';
 import 'pantallas/auth/pantalla_auth.dart';
 import 'pantallas/auth/verificar_correo.dart';
 import 'pantallas/cargando.dart';
+import 'pantallas/categoria/pantalla_categoria_intro.dart';
+import 'pantallas/categoria/pantalla_lecciones.dart';
 import 'pantallas/en_construccion.dart';
 import 'pantallas/menu/pantalla_menu.dart';
-import 'servicios/contenido.dart';
 import 'servicios/sesion.dart';
 import 'servicios/tema.dart';
 import 'tema/colores.dart';
@@ -45,11 +46,12 @@ GoRouter _crearRutas(Sesion sesion) => GoRouter(
         GoRoute(path: '/menu', builder: (context, state) => const PantallaMenu()),
         GoRoute(
           path: '/categoria/:id',
-          builder: (context, state) => PantallaEnConstruccion(
-            titulo: Contenido.categorias[state.pathParameters['id']]?.titulo ?? 'Categoría',
-            fase: 'fase 2',
-          ),
+          builder: (context, state) => PantallaCategoriaIntro(categoriaId: state.pathParameters['id']!),
           routes: [
+            GoRoute(
+              path: 'lecciones',
+              builder: (context, state) => PantallaLecciones(categoriaId: state.pathParameters['id']!),
+            ),
             GoRoute(
               path: 'leccion/:leccionId',
               builder: (context, state) => const PantallaEnConstruccion(titulo: 'Lección', fase: 'fase 3'),

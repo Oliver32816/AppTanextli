@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../servicios/audios.dart';
 import '../../servicios/contenido.dart';
 import '../../servicios/estadisticas.dart';
+import '../../servicios/progreso.dart';
 import '../../servicios/sesion.dart';
 import '../../tema/colores.dart';
 import '../../widgets/barra_superior.dart';
@@ -70,8 +71,14 @@ class _PantallaMenuState extends State<PantallaMenu> {
     super.dispose();
   }
 
+  // Se vuelve a dibujar cuando cambia el avance (al terminar una lección o sincronizar)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: Progreso.cambios,
+        builder: (context, _, __) => _contenido(context),
+      );
+
+  Widget _contenido(BuildContext context) {
     final resumen = Estadisticas.resumen();
     final siguiente = Estadisticas.siguienteLeccion();
     final ancho = MediaQuery.sizeOf(context).width;

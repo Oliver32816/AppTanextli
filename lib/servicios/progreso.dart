@@ -1,12 +1,18 @@
 // Progreso del usuario guardado en el servidor (igual que services/progreso.js de la web):
 // es el mismo avance en la web y en el celular. Las pantallas leen una copia local y cada
 // lección terminada se envía al servidor; sin internet queda pendiente para la siguiente vez.
+import 'package:flutter/foundation.dart';
+
 import 'almacen.dart';
 import 'api.dart';
 
 class Progreso {
   static const _clave = 'tanextli_progreso';
   static const _clavePendientes = 'tanextli_progreso_pendiente';
+
+  // Avisa a las pantallas (menú, categoría, perfil) que el avance cambió
+  static final ValueNotifier<int> cambios = ValueNotifier(0);
+  static void _avisar() => cambios.value++;
 
   static Map<String, List<int>> _leer() {
     final d = Almacen.json(_clave);
@@ -32,6 +38,7 @@ class Progreso {
     final lista = {...?datos[categoriaId], leccionId}.toList()..sort();
     datos[categoriaId] = lista;
     await Almacen.guardarJson(_clave, datos);
+    _avisar();
   }
 
   // Tipos de actividad de la app → tipos que guarda el servidor
@@ -107,6 +114,7 @@ class Progreso {
         datos[cat] = ({...?datos[cat], (r['leccion'] as num).toInt()}.toList()..sort());
       }
       await Almacen.guardarJson(_clave, datos);
+      _avisar();
       return true;
     } on ErrorApi {
       return false; // sin conexión: se usa la copia local
@@ -118,11 +126,13 @@ class Progreso {
     await Api.pedir('/progreso/yo', metodo: 'DELETE');
     await Almacen.guardarJson(_clave, <String, dynamic>{});
     await Almacen.guardarJson(_clavePendientes, <dynamic>[]);
+    _avisar();
   }
 
   // Al cerrar sesión: la copia local pertenece a esa cuenta
   static Future<void> olvidar() async {
     await Almacen.borrar(_clave);
     await Almacen.borrar(_clavePendientes);
+    _avisar();
   }
 }
