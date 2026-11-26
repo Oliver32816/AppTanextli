@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'servicios/almacen.dart';
 import 'servicios/contenido.dart';
+import 'servicios/preferencias.dart';
 import 'servicios/tema.dart';
 import 'widgets/tany/capas.dart';
 
@@ -19,6 +20,7 @@ Future<void> main() async {
     await Contenido.cargar().timeout(const Duration(seconds: 10));
     debugPrint('[Tanextli] 3/3 tema…');
     ControlTema.instancia.iniciar();
+    Preferencias.iniciar(); // letra grande y apodo
     CapasTany.cargar(); // las capas de Tany se preparan mientras abre la app
     debugPrint('[Tanextli] listo, abriendo la app');
     runApp(const TanextliApp());

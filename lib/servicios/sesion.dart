@@ -125,6 +125,13 @@ class Sesion extends ChangeNotifier with WidgetsBindingObserver {
     await actualizarUsuario({if (u is Map) ...Map<String, dynamic>.from(u), 'correo_verificado': true});
   }
 
+  // Configuración → "Verificar ahora": vuelve a pedir el código aunque la haya pospuesto
+  void verificarAhora() {
+    _verificacionPospuesta.remove('${usuario?['id']}');
+    if (usuario != null && !usuario!.containsKey('correo_verificado')) usuario!['correo_verificado'] = null;
+    notifyListeners();
+  }
+
   void posponerVerificacion() {
     _verificacionPospuesta.add('${usuario?['id']}');
     notifyListeners();

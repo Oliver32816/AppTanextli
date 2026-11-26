@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../servicios/audios.dart';
 import '../../servicios/contenido.dart';
 import '../../servicios/estadisticas.dart';
+import '../../servicios/preferencias.dart';
 import '../../servicios/progreso.dart';
 import '../../servicios/sesion.dart';
 import '../../tema/colores.dart';
@@ -25,11 +26,8 @@ String _saludoDelDia() {
   return 'Buenas noches';
 }
 
-String nombreSaludo(Map<String, dynamic>? usuario) {
-  final primero = '${usuario?['nombre_usuario'] ?? ''}'.trim().split(' ').first;
-  if (primero.isEmpty) return 'amigo';
-  return primero[0].toUpperCase() + primero.substring(1).toLowerCase();
-}
+// El apodo que puso en Configuración o su primer nombre
+String nombreSaludo(Map<String, dynamic>? usuario) => Preferencias.nombreSaludo(usuario);
 
 // Una palabra distinta cada día (la misma para todos ese día)
 Palabra? _palabraDelDia() {

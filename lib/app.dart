@@ -5,15 +5,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'pantallas/acerca/pantalla_acerca.dart';
 import 'pantallas/auth/cambiar_password.dart';
 import 'pantallas/auth/pantalla_auth.dart';
 import 'pantallas/auth/verificar_correo.dart';
+import 'pantallas/bienvenida/pantalla_bienvenida.dart';
 import 'pantallas/cargando.dart';
 import 'pantallas/categoria/pantalla_categoria_intro.dart';
 import 'pantallas/categoria/pantalla_lecciones.dart';
+import 'pantallas/configuracion/pantalla_configuracion.dart';
 import 'pantallas/en_construccion.dart';
 import 'pantallas/leccion/pantalla_leccion.dart';
+import 'pantallas/legal/pantalla_legal.dart';
 import 'pantallas/menu/pantalla_menu.dart';
+import 'pantallas/perfil/pantalla_perfil.dart';
+import 'servicios/preferencias.dart';
 import 'servicios/sesion.dart';
 import 'servicios/tema.dart';
 import 'tema/colores.dart';
@@ -34,6 +40,8 @@ GoRouter _crearRutas(Sesion sesion) => GoRouter(
         if (u == null) return ruta == '/entrar' ? null : '/entrar';
         if (u['debe_cambiar_password'] == true) return ruta == '/cambiar-password' ? null : '/cambiar-password';
         if (sesion.correoPendiente) return ruta == '/verificar-correo' ? null : '/verificar-correo';
+        // La primera vez que entra, la bienvenida con Tany
+        if (Bienvenida.pendiente(u)) return ruta == '/bienvenida' ? null : '/bienvenida';
 
         if (_rutasDeAcceso.contains(ruta)) return '/menu';
         if (ruta == '/administracion' && !sesion.esAdmin) return '/menu';
@@ -63,18 +71,10 @@ GoRouter _crearRutas(Sesion sesion) => GoRouter(
             ),
           ],
         ),
-        GoRoute(
-          path: '/perfil',
-          builder: (context, state) => const PantallaEnConstruccion(titulo: 'Mi perfil', fase: 'fase 5'),
-        ),
-        GoRoute(
-          path: '/configuracion',
-          builder: (context, state) => const PantallaEnConstruccion(titulo: 'Configuración', fase: 'fase 5'),
-        ),
-        GoRoute(
-          path: '/acerca-de',
-          builder: (context, state) => const PantallaEnConstruccion(titulo: 'Acerca de', fase: 'fase 5'),
-        ),
+        GoRoute(path: '/perfil', builder: (context, state) => const PantallaPerfil()),
+        GoRoute(path: '/configuracion', builder: (context, state) => const PantallaConfiguracion()),
+        GoRoute(path: '/acerca-de', builder: (context, state) => const PantallaAcerca()),
+        GoRoute(path: '/bienvenida', builder: (context, state) => const PantallaBienvenida()),
         GoRoute(
           path: '/camara',
           builder: (context, state) => const PantallaEnConstruccion(titulo: 'XAR Náhuatl', fase: 'fase 6'),
@@ -83,14 +83,8 @@ GoRouter _crearRutas(Sesion sesion) => GoRouter(
           path: '/administracion',
           builder: (context, state) => const PantallaEnConstruccion(titulo: 'Administración', fase: 'fase 6'),
         ),
-        GoRoute(
-          path: '/terminos',
-          builder: (context, state) => const PantallaEnConstruccion(titulo: 'Términos y condiciones', fase: 'fase 5'),
-        ),
-        GoRoute(
-          path: '/privacidad',
-          builder: (context, state) => const PantallaEnConstruccion(titulo: 'Aviso de privacidad', fase: 'fase 5'),
-        ),
+        GoRoute(path: '/terminos', builder: (context, state) => const PantallaLegal(privacidad: false)),
+        GoRoute(path: '/privacidad', builder: (context, state) => const PantallaLegal(privacidad: true)),
       ],
       errorBuilder: (context, state) =>
           const PantallaEnConstruccion(titulo: 'Esta página no existe', fase: 'revisa la dirección'),
@@ -133,7 +127,16 @@ class _TanextliAppState extends State<TanextliApp> {
         builder: (context, hijo) => Listener(
           onPointerDown: (_) => ActividadTany.tocar(),
           onPointerMove: (_) => ActividadTany.tocar(),
-          child: hijo ?? const SizedBox.shrink(),
+          // Configuración → "Letra más grande"
+          child: ValueListenableBuilder<bool>(
+            valueListenable: Preferencias.letraGrande,
+            builder: (context, grande, _) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: grande ? const TextScaler.linear(1.15) : MediaQuery.of(context).textScaler,
+              ),
+              child: hijo ?? const SizedBox.shrink(),
+            ),
+          ),
         ),
         locale: const Locale('es', 'MX'),
         supportedLocales: const [Locale('es', 'MX'), Locale('es'), Locale('en')],
