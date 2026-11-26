@@ -13,10 +13,14 @@ import '../../widgets/comunes.dart';
 import '../../widgets/tany.dart';
 import 'barra_resultado.dart';
 import 'fases.dart';
+import 'paso_armar.dart';
 import 'paso_color.dart';
+import 'paso_completa.dart';
+import 'paso_escritura.dart';
 import 'paso_escucha.dart';
 import 'paso_opcion.dart';
 import 'paso_pendiente.dart';
+import 'paso_unir.dart';
 import 'resumen.dart';
 
 class PantallaLeccion extends StatefulWidget {
@@ -102,6 +106,7 @@ class _ReproductorState extends State<_Reproductor> {
   @override
   void initState() {
     super.initState();
+    VozTany.reiniciarLeccion();
     // Al empezar, Tany saluda y (si la lección empieza escuchando) da la instrucción de repetir
     final ids = [VozTany.elegir('inicioLeccion'), if (_fases.isNotEmpty && _fases.first.tipo == 'escuchar') VozTany.elegir('escucha')];
     VozTany.decir(ids, onFrase: (f) {
@@ -151,7 +156,10 @@ class _ReproductorState extends State<_Reproductor> {
   }
 
   // Pasos que ya están en Flutter (se van agregando en las partes 3B, 3C y 3D)
-  static const _yaEnFlutter = {'escuchar', 'opcion', 'escuchaElige', 'leeElige', 'leeNahuatl', 'color'};
+  static const _yaEnFlutter = {
+    'escuchar', 'opcion', 'escuchaElige', 'leeElige', 'leeNahuatl', 'color',
+    'unir', 'unirNumero', 'completa', 'armaNumero', 'escritura',
+  };
   bool _soportada(Fase f) => _yaEnFlutter.contains(f.tipo);
 
   Widget _paso(Fase fase) {
@@ -162,7 +170,18 @@ class _ReproductorState extends State<_Reproductor> {
     if (const ['opcion', 'escuchaElige', 'leeElige', 'leeNahuatl'].contains(fase.tipo)) {
       return PasoOpcion(fase: fase, onSiguiente: _avanzar, saludo: saludo);
     }
-    if (fase.tipo == 'color') return PasoColor(fase: fase, onSiguiente: _avanzar, saludo: saludo);
+    switch (fase.tipo) {
+      case 'color':
+        return PasoColor(fase: fase, onSiguiente: _avanzar, saludo: saludo);
+      case 'unir' || 'unirNumero':
+        return PasoUnir(fase: fase, onSiguiente: _avanzar, saludo: saludo);
+      case 'completa':
+        return PasoCompleta(fase: fase, onSiguiente: _avanzar, saludo: saludo);
+      case 'armaNumero':
+        return PasoArmar(fase: fase, onSiguiente: _avanzar, saludo: saludo);
+      case 'escritura':
+        return PasoEscritura(fase: fase, onSiguiente: _avanzar, saludo: saludo);
+    }
     return PasoPendiente(fase: fase, onSaltar: () => _avanzar(false));
   }
 

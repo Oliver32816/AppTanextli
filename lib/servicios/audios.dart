@@ -70,6 +70,21 @@ class VozTany {
     'perfilTodo': ['racha-completa'],
   };
 
+  // Grupos que Tany dice una sola vez por lección ("Recuerda cómo lo aprendimos")
+  static final Set<String> _dichosEnLeccion = {};
+  static void reiniciarLeccion() => _dichosEnLeccion.clear();
+  static bool unaVezPorLeccion(String grupo) => _dichosEnLeccion.add(grupo);
+
+  // Reproduce varios audios seguidos (las frases del repaso unen dos o tres)
+  static int _turno = 0;
+  static Future<void> reproducirSeguidos(List<String> rutas) async {
+    final mio = ++_turno; // si se vuelve a tocar, la serie anterior se detiene
+    for (final r in rutas) {
+      if (mio != _turno) return;
+      await Audios.reproducir(r);
+    }
+  }
+
   static String elegir(String grupo) {
     final opciones = [...?grupos[grupo]]..shuffle();
     if (opciones.isEmpty) return '';

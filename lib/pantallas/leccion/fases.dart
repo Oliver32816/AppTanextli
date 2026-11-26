@@ -15,6 +15,7 @@ class Fase {
     this.hueco = 0,
     this.fichas = const [],
     this.solucion = const [],
+    this.audios = const [],
     this.audio,
     this.modo,
     this.numero = 0,
@@ -33,6 +34,7 @@ class Fase {
   final int hueco;
   final List<Ficha> fichas; // "Arma el número"
   final List<String> solucion;
+  final List<String> audios; // frases del repaso que unen varios audios seguidos
   final String? audio; // audio que suena en este paso (puede ser distinto al de la palabra)
   final String? modo; // completa: espanol | palabra · color: mira | escucha
   final int numero; // Actividad 1, 2, 3…
@@ -127,6 +129,7 @@ List<Fase> construirFases(List<Palabra> palabrasLeccion, List<Palabra> todas, Li
           palabra: p,
           fichas: a.fichas,
           solucion: a.solucion,
+          modo: 'numero',
           numero: numero,
           de: de,
         ));

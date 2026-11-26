@@ -171,3 +171,72 @@ class BotonPaso extends StatelessWidget {
         child: FilledButton(onPressed: onPressed, child: Text(texto)),
       );
 }
+
+// Ficha para tocar ("Completa la frase", "Arma el número", "Escucha y selecciona")
+class FichaBoton extends StatelessWidget {
+  const FichaBoton({super.key, required this.texto, required this.onTap, this.usada = false});
+  final String texto;
+  final VoidCallback? onTap;
+  final bool usada; // ya se puso en la frase: queda como hueco tenue
+
+  @override
+  Widget build(BuildContext context) {
+    final tx = context.tx;
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 180),
+      opacity: usada ? .35 : 1,
+      child: Material(
+        color: usada ? tx.verde100 : tx.fondo2,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: usada ? null : onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border(
+                top: BorderSide(color: tx.borde, width: 1.5),
+                left: BorderSide(color: tx.borde, width: 1.5),
+                right: BorderSide(color: tx.borde, width: 1.5),
+                bottom: BorderSide(color: tx.borde, width: 4),
+              ),
+            ),
+            child: Text(texto, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: tx.texto)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// La "imagen" de un número: el número grande y puntos que muestran la cantidad
+class ImagenNumero extends StatelessWidget {
+  const ImagenNumero({super.key, required this.numero});
+  final int numero;
+
+  @override
+  Widget build(BuildContext context) {
+    final tx = context.tx;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('$numero', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: tx.primario, height: 1)),
+        const SizedBox(height: 5),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 3,
+          runSpacing: 3,
+          children: [
+            for (var i = 0; i < numero; i++)
+              Container(
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(color: Tx.naranja500, shape: BoxShape.circle),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
