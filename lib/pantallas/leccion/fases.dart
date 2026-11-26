@@ -1,6 +1,7 @@
 // Arma la lista de pasos de una lección en el orden de sus actividades
 // (igual que construirFases de pages/Leccion.jsx).
 import '../../servicios/contenido.dart';
+import 'repasos.dart';
 import 'utilidades.dart';
 
 class Fase {
@@ -18,12 +19,15 @@ class Fase {
     this.audios = const [],
     this.audio,
     this.modo,
+    this.pareja,
+    this.afirmacion,
+    this.esVerdad = false,
     this.numero = 0,
     this.de = 0,
   });
 
   // escuchar | unir | unirNumero | opcion | escuchaElige | leeElige | leeNahuatl |
-  // completa | color | armaNumero | escritura | pendiente
+  // completa | color | armaNumero | armar | pareja | verdaderoFalso | escritura
   final String tipo;
   final String actividad; // nombre de la actividad (para el título y el resumen)
   final Palabra? palabra;
@@ -37,28 +41,21 @@ class Fase {
   final List<String> audios; // frases del repaso que unen varios audios seguidos
   final String? audio; // audio que suena en este paso (puede ser distinto al de la palabra)
   final String? modo; // completa: espanol | palabra · color: mira | escucha
+  final Palabra? pareja; // ¿Cuál es su pareja? (abuelo → abuela)
+  final String? afirmacion; // Verdadero o falso: «Papan» significa «afirmacion»
+  final bool esVerdad;
   final int numero; // Actividad 1, 2, 3…
   final int de;
 
   String? get audioDelPaso => audio ?? palabra?.audio;
 }
 
-// Actividades del repaso general que se pasan en la parte 3D
-const _delRepaso = {
-  'escuchaFrase',
-  'escuchaArma',
-  'leeArma',
-  'completaDialogo',
-  'parejaFamilia',
-  'dictadoFamilia',
-  'verdaderoFalso',
-};
-
 List<Fase> construirFases(List<Palabra> palabrasLeccion, List<Palabra> todas, List<String> actividades) {
   final puntuables = actividades.where((a) => a != 'escuchar').toList();
   final de = puntuables.length;
   final fases = <Fase>[];
   final usadosColor = <String>{};
+  final usadosRepaso = <int>{}; // combinaciones de frases ya usadas (sin repetir entre actividades)
 
   for (final entrada in actividades) {
     // "escritura@1-10" = la actividad "escritura" solo con los números del 1 al 10
@@ -138,8 +135,17 @@ List<Fase> construirFases(List<Palabra> palabrasLeccion, List<Palabra> todas, Li
       for (final p in palabras) {
         fases.add(Fase(tipo: tipo, actividad: entrada, palabra: p, numero: numero, de: de));
       }
-    } else if (_delRepaso.contains(tipo)) {
-      fases.add(Fase(tipo: 'pendiente', actividad: entrada, numero: numero, de: de));
+    } else if (tipo == 'escuchaFrase') {
+      // Escucha la frase en náhuatl y arma su traducción en español (todas las frases de la lección)
+      for (final p in palabras.where((p) => !p.nahuatl.startsWith('(falta)'))) {
+        fases.add(preguntaEscuchaFrase(p, [...palabras, ...todas], actividad: entrada, numero: numero, de: de));
+      }
+    } else if (tipo == 'escuchaArma' || tipo == 'leeArma' || tipo == 'completaDialogo') {
+      // Repaso general de Frases: las combinaciones salen de lecciones.json (campo "combinaciones")
+      fases.addAll(armarPreguntasRepaso(tipo, palabras, usadosRepaso, 10, actividad: entrada, numero: numero, de: de));
+    } else if (tipo == 'parejaFamilia' || tipo == 'dictadoFamilia' || tipo == 'verdaderoFalso') {
+      // Repaso general de Familia: 10 preguntas al azar por actividad
+      fases.addAll(armarPreguntasFamilia(tipo, palabras, actividad: entrada, numero: numero, de: de));
     }
   }
   return fases;
