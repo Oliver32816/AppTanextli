@@ -29,7 +29,7 @@ dependencies:
   camera: ^0.11.0
   tflite_flutter: ^0.12.1
   # "Continuar con Google" nativo (selector de cuentas de Android)
-  google_sign_in: ^6.2.1
+  app_links: ^6.4.0
 
 dev_dependencies:
   flutter_test:

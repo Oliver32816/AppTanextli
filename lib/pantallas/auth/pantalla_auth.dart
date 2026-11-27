@@ -76,6 +76,10 @@ class _PantallaAuthState extends State<PantallaAuth> {
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _decir('¡Hola! Inicia sesión para seguir aprendiendo náhuatl', 5000, 'saludando'),
     );
+    // ¿La app se abrió de nuevo al regresar de "Continuar con Google"?
+    ServicioGoogle.tokenAlAbrir().then((token) {
+      if (token != null && mounted) _entrarConGoogle(token);
+    });
   }
 
   @override
@@ -147,17 +151,17 @@ class _PantallaAuthState extends State<PantallaAuth> {
     }
   }
 
-  // "Continuar con Google": selector de cuentas de Android → el servidor revisa el token
-  Future<void> _entrarConGoogle() async {
+  // "Continuar con Google": se elige la cuenta en el navegador → el servidor revisa el token
+  Future<void> _entrarConGoogle([String? tokenListo]) async {
     setState(() {
       _mensaje = null;
       _cargando = true;
     });
     _decir('Un momento…', 10000, 'pensando');
     try {
-      final token = await ServicioGoogle.obtenerToken();
+      final token = tokenListo ?? await ServicioGoogle.obtenerToken();
       if (token == null) {
-        _decir(null, 100); // cerró el selector
+        _decir(null, 100); // regresó sin elegir cuenta
         return;
       }
       await Sesion.instancia.iniciarConGoogle(token);
@@ -447,7 +451,7 @@ class _PantallaAuthState extends State<PantallaAuth> {
           child: SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: _cargando ? null : _entrarConGoogle,
+              onPressed: _cargando ? null : () => _entrarConGoogle(),
               icon: const Text('G', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFF4285F4))),
               label: Text(_esRegistro ? 'Registrarte con Google' : 'Continuar con Google'),
             ),

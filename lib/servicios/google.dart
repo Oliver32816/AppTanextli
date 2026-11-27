@@ -1,12 +1,24 @@
-// "Continuar con Google" nativo (Google no permite su inicio de sesión dentro de una página
-// incrustada, así que en la app se usa el selector de cuentas de Android).
-// Google entrega un idToken y el servidor lo revisa en POST /auth/google, igual que en la web.
-import 'package:flutter/services.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+// "Continuar con Google" sin registrar la app en Google Cloud.
+// Google no deja usar su botón dentro de la app (ni en un WebView) si la app no está registrada
+// con su huella SHA-1. Pero la página web de Tanextli SÍ está autorizada, así que:
+//  1. La app abre en el navegador  https://olo.tail0de9ec.ts.net:8443/app-google?estado=…
+//  2. Ahí aparece el botón oficial de Google (el mismo de la web) y la persona elige su cuenta.
+//  3. La página regresa a la app con  intent://google?credential=…&estado=…  (solo este paquete
+//     puede recibirlo) y la app manda el token a POST /auth/google, igual que la web.
+// El "estado" es un número al azar que Google firma dentro del token (nonce): la app lo comprueba
+// para aceptar solo el token de la ventana que ella misma abrió.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 
-// ID de cliente WEB de Google: el mismo de la web (VITE_GOOGLE_CLIENT_ID en FrontendTanextli/.env)
-// y de GOOGLE_CLIENT_IDS en el servidor. No es secreto: también va dentro de la página web.
-const idClienteWebGoogle = 'PEGA_AQUI_TU_ID.apps.googleusercontent.com';
+import 'package:app_links/app_links.dart';
+import 'package:flutter/widgets.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'almacen.dart';
+
+const _paginaGoogle = 'https://olo.tail0de9ec.ts.net:8443/app-google';
+const _claveEstado = 'tanextli_google_estado';
 
 class ErrorGoogle implements Exception {
   ErrorGoogle(this.mensaje);
@@ -16,38 +28,91 @@ class ErrorGoogle implements Exception {
 }
 
 class ServicioGoogle {
-  static final GoogleSignIn _google = GoogleSignIn(
-    scopes: const ['email', 'profile'],
-    serverClientId: idClienteWebGoogle,
-  );
+  static final _enlaces = AppLinks();
 
-  static bool get configurado => !idClienteWebGoogle.startsWith('PEGA_AQUI');
-
-  // Abre el selector de cuentas. Devuelve el idToken, o null si la persona lo cerró.
+  // Abre el navegador y espera a que regrese con el token. Devuelve null si la persona
+  // regresó a la app sin elegir cuenta.
   static Future<String?> obtenerToken() async {
-    if (!configurado) {
-      throw ErrorGoogle('El inicio con Google aún no está activado en esta versión de la app. Por ahora entra con tu correo y contraseña.');
-    }
-    try {
-      await _google.signOut(); // que siempre pregunte con qué cuenta entrar
-      final cuenta = await _google.signIn();
-      if (cuenta == null) return null;
-      final token = (await cuenta.authentication).idToken;
-      if (token == null) throw ErrorGoogle('Google no entregó el permiso. Inténtalo de nuevo.');
-      return token;
-    } on PlatformException catch (e) {
-      // ApiException 10 = la app no está registrada en Google Cloud (paquete o SHA-1)
-      if ('${e.message} ${e.details}'.contains('ApiException: 10')) {
-        throw ErrorGoogle('Esta app todavía no está registrada en Google Cloud (huella SHA-1).');
+    final estado = _estadoAlAzar();
+    // Se guarda por si Android cierra la app mientras se elige la cuenta (ver tokenAlAbrir)
+    await Almacen.guardarTexto(_claveEstado, estado);
+    final listo = Completer<String?>();
+    Timer? espera;
+
+    final sub = _enlaces.uriLinkStream.listen((uri) {
+      if (uri.scheme != 'tanextli' || uri.host != 'google' || listo.isCompleted) return;
+      // Enlaces viejos (de un intento anterior) se ignoran
+      if (uri.queryParameters['estado'] != estado) return;
+      final credential = _credencialValida(uri, estado);
+      if (credential == null) {
+        listo.completeError(ErrorGoogle('El inicio con Google no coincide. Inténtalo de nuevo.'));
+        return;
       }
-      if (e.code == 'network_error') throw ErrorGoogle('Sin conexión. Revisa tu internet.');
-      throw ErrorGoogle('No se pudo entrar con Google. Inténtalo de nuevo.');
+      listo.complete(credential);
+    });
+
+    // Si la persona vuelve a la app sin terminar (botón Atrás), se cancela
+    final ciclo = AppLifecycleListener(onResume: () {
+      espera?.cancel();
+      espera = Timer(const Duration(seconds: 3), () {
+        if (!listo.isCompleted) listo.complete(null);
+      });
+    });
+
+    try {
+      final abierta = await launchUrl(
+        Uri.parse('$_paginaGoogle?estado=$estado'),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!abierta) throw ErrorGoogle('No pude abrir el navegador del celular.');
+      return await listo.future.timeout(const Duration(minutes: 5), onTimeout: () => null);
+    } finally {
+      await Almacen.borrar(_claveEstado);
+      espera?.cancel();
+      ciclo.dispose();
+      await sub.cancel();
     }
   }
 
-  static Future<void> salir() async {
+  // Si Android cerró la app mientras se elegía la cuenta, el enlace de regreso la vuelve a abrir:
+  // aquí se recupera ese token (solo si coincide con el estado guardado).
+  static Future<String?> tokenAlAbrir() async {
+    final estado = Almacen.texto(_claveEstado);
+    if (estado == null) return null;
     try {
-      await _google.signOut();
-    } catch (_) {}
+      final uri = await _enlaces.getInitialLink();
+      if (uri == null || uri.scheme != 'tanextli' || uri.host != 'google') return null;
+      return _credencialValida(uri, estado);
+    } catch (_) {
+      return null;
+    } finally {
+      await Almacen.borrar(_claveEstado);
+    }
+  }
+
+  static Future<void> salir() async {}
+
+  static String? _credencialValida(Uri uri, String estado) {
+    final credential = uri.queryParameters['credential'];
+    if (uri.queryParameters['estado'] != estado || credential == null) return null;
+    return _nonceCorrecto(credential, estado) ? credential : null;
+  }
+
+  static String _estadoAlAzar() {
+    final r = Random.secure();
+    final bytes = List<int>.generate(24, (_) => r.nextInt(256));
+    return base64UrlEncode(bytes).replaceAll('=', '');
+  }
+
+  // Lee el "nonce" dentro del token de Google (la firma la revisa el servidor)
+  static bool _nonceCorrecto(String jwt, String estado) {
+    try {
+      final partes = jwt.split('.');
+      if (partes.length != 3) return false;
+      final datos = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(partes[1]))));
+      return datos is Map && datos['nonce'] == estado;
+    } catch (_) {
+      return false;
+    }
   }
 }
