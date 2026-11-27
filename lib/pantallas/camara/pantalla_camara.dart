@@ -44,6 +44,8 @@ class _PantallaCamaraState extends State<PantallaCamara> with WidgetsBindingObse
   bool _frontal = false;
   bool _pausada = false;
   bool _ocupado = false;
+  String? _fallo; // último error al analizar un cuadro (se muestra para poder corregirlo)
+  int _fallos = 0;
   DateTime _ultimo = DateTime.fromMillisecondsSinceEpoch(0);
 
   List<_Visible> _objetos = [];
@@ -134,7 +136,8 @@ class _PantallaCamaraState extends State<PantallaCamara> with WidgetsBindingObse
     });
     try {
       await Future.wait([_detector.cargar(), VocabularioCamara.cargar()]);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[Tanextli] XAR no cargó el modelo: $e');
       if (mounted) {
         setState(() {
           _estado = 'error';
@@ -206,8 +209,13 @@ class _PantallaCamaraState extends State<PantallaCamara> with WidgetsBindingObse
         _objetos = visibles;
       });
       _revisarColeccion();
-    } catch (_) {
-      // un cuadro con error no detiene la cámara
+      _fallos = 0;
+      if (_fallo != null) setState(() => _fallo = null);
+    } catch (e) {
+      // un cuadro con error no detiene la cámara; si se repite, se muestra el motivo
+      _fallos++;
+      if (_fallos == 1 || _fallos % 50 == 0) debugPrint('[Tanextli] XAR error en cuadro: $e');
+      if (_fallos >= 5 && _fallo == null && mounted) setState(() => _fallo = '$e');
     } finally {
       _ocupado = false;
     }
@@ -353,6 +361,25 @@ class _PantallaCamaraState extends State<PantallaCamara> with WidgetsBindingObse
                       ),
                     ),
                   ),
+                  if (_fallo != null)
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 12,
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xCC5A1D1D),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'No pude analizar la imagen: $_fallo',
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                      ),
+                    ),
                   if (_nueva != null)
                     Positioned(
                       top: 90,

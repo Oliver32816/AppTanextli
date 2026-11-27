@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import 'almacen.dart';
 import 'api.dart';
+import 'google.dart';
 import 'progreso.dart';
 
 class Sesion extends ChangeNotifier with WidgetsBindingObserver {
@@ -152,6 +153,7 @@ class Sesion extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> cerrarSesion() async {
     _detenerLatido();
     Api.avisarSalida(); // quita el "Ahora" de esta cuenta antes de borrar el token
+    ServicioGoogle.salir(); // la próxima vez vuelve a preguntar con qué cuenta entrar
     await _limpiar();
     notifyListeners();
   }

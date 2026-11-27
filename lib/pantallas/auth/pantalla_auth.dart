@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../servicios/api.dart';
 import '../../servicios/contenido.dart';
+import '../../servicios/google.dart';
 import '../../servicios/sesion.dart';
 import '../../tema/colores.dart';
 import '../../widgets/comunes.dart';
@@ -141,6 +142,32 @@ class _PantallaAuthState extends State<PantallaAuth> {
         }
       });
       _decir(_esRegistro ? 'Revisa tus datos' : 'No encontré tu cuenta', 4000, 'error');
+    } finally {
+      if (mounted) setState(() => _cargando = false);
+    }
+  }
+
+  // "Continuar con Google": selector de cuentas de Android → el servidor revisa el token
+  Future<void> _entrarConGoogle() async {
+    setState(() {
+      _mensaje = null;
+      _cargando = true;
+    });
+    _decir('Un momento…', 10000, 'pensando');
+    try {
+      final token = await ServicioGoogle.obtenerToken();
+      if (token == null) {
+        _decir(null, 100); // cerró el selector
+        return;
+      }
+      await Sesion.instancia.iniciarConGoogle(token);
+      if (mounted) _decir('¡Bienvenido!', 2500, 'celebrando');
+    } on ErrorGoogle catch (e) {
+      if (mounted) setState(() => _mensaje = e.mensaje);
+      _decir('No pude entrar con Google', 4000, 'error');
+    } on ErrorApi catch (e) {
+      if (mounted) setState(() => _mensaje = e.mensaje);
+      _decir('No pude entrar con Google', 4000, 'error');
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -420,10 +447,7 @@ class _PantallaAuthState extends State<PantallaAuth> {
           child: SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              // El login nativo con Google se conecta en la fase de Google Sign-In
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Muy pronto podrás entrar con Google desde la app.')),
-              ),
+              onPressed: _cargando ? null : _entrarConGoogle,
               icon: const Text('G', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: Color(0xFF4285F4))),
               label: Text(_esRegistro ? 'Registrarte con Google' : 'Continuar con Google'),
             ),
