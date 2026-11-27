@@ -1,0 +1,5 @@
+Modelo de XAR Náhuatl (reconocimiento de objetos)
+=================================================
+Copia aquí el archivo  efficientdet_lite0.tflite  (el mismo que usa la web en
+FrontendTanextli/public/modelos/). Es EfficientDet-Lite0 de MediaPipe, entrenado con COCO:
+reconoce 80 cosas y corre dentro del celular (la imagen nunca sale del dispositivo).

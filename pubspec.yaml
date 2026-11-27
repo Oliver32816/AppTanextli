@@ -25,6 +25,9 @@ dependencies:
   record: ^6.0.0
   # Abrir las fuentes de "Acerca de" y escribir al correo de contacto
   url_launcher: ^6.3.1
+  # XAR Náhuatl: cámara y reconocimiento de objetos con el mismo modelo de la web
+  camera: ^0.11.0
+  tflite_flutter: ^0.12.1
 
 dev_dependencies:
   flutter_test:
@@ -37,3 +40,4 @@ flutter:
     - assets/datos/
     - assets/imagenes/
     - assets/imagenes/tany/
+    - assets/modelos/

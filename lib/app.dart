@@ -6,10 +6,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import 'pantallas/acerca/pantalla_acerca.dart';
+import 'pantallas/administracion/pantalla_administracion.dart';
 import 'pantallas/auth/cambiar_password.dart';
 import 'pantallas/auth/pantalla_auth.dart';
 import 'pantallas/auth/verificar_correo.dart';
 import 'pantallas/bienvenida/pantalla_bienvenida.dart';
+import 'pantallas/camara/pantalla_camara.dart';
 import 'pantallas/cargando.dart';
 import 'pantallas/categoria/pantalla_categoria_intro.dart';
 import 'pantallas/categoria/pantalla_lecciones.dart';
@@ -75,14 +77,8 @@ GoRouter _crearRutas(Sesion sesion) => GoRouter(
         GoRoute(path: '/configuracion', builder: (context, state) => const PantallaConfiguracion()),
         GoRoute(path: '/acerca-de', builder: (context, state) => const PantallaAcerca()),
         GoRoute(path: '/bienvenida', builder: (context, state) => const PantallaBienvenida()),
-        GoRoute(
-          path: '/camara',
-          builder: (context, state) => const PantallaEnConstruccion(titulo: 'XAR Náhuatl', fase: 'fase 6'),
-        ),
-        GoRoute(
-          path: '/administracion',
-          builder: (context, state) => const PantallaEnConstruccion(titulo: 'Administración', fase: 'fase 6'),
-        ),
+        GoRoute(path: '/camara', builder: (context, state) => const PantallaCamara()),
+        GoRoute(path: '/administracion', builder: (context, state) => const PantallaAdministracion()),
         GoRoute(path: '/terminos', builder: (context, state) => const PantallaLegal(privacidad: false)),
         GoRoute(path: '/privacidad', builder: (context, state) => const PantallaLegal(privacidad: true)),
       ],
