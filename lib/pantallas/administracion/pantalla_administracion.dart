@@ -308,7 +308,11 @@ class _FilaUsuario extends StatelessWidget {
                 Text('${u['correo'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: tx.textoSuave, fontSize: 12.5)),
                 const SizedBox(height: 4),
-                Row(
+                // Wrap: si no cabe en una línea (rol "estudiante" + fecha), la fecha baja a la siguiente
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -319,7 +323,6 @@ class _FilaUsuario extends StatelessWidget {
                       child: Text(_rolTexto[rol] ?? rol,
                           style: TextStyle(color: colorRol, fontWeight: FontWeight.w800, fontSize: 11.5)),
                     ),
-                    const SizedBox(width: 8),
                     Text('Registro: ${_fechaCorta(u['creado_en'])}', style: TextStyle(color: tx.textoTenue, fontSize: 11.5)),
                   ],
                 ),

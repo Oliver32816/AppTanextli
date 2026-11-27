@@ -1,6 +1,7 @@
 // Acerca de Tanextli (igual que pages/AcercaDe.jsx): qué es, por qué el náhuatl,
 // el equipo en carrusel, créditos del contenido y fuentes.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,12 +17,12 @@ import '../../widgets/tany.dart';
 const _version = '1.0';
 
 const _equipo = [
-  ('Daniela Alvarado Isidro', 'Líder de proyecto, Análisis y Programación', Color(0xFF3A9A6C)),
-  ('Karla Jazmín Calderón Hernández', 'Diseño y Programación', Color(0xFF7C5CD6)),
-  ('Oliver Macias Fernández', 'Programación, Producción y Backend', Color(0xFF2F80D1)),
-  ('Roberto Carlos Rojas Valadez', 'Análisis y Programación', Color(0xFFF08C2B)),
-  ('Edgar Baez Santamaria', 'Análisis y Programación', Color(0xFFE0609B)),
-  ('Araceli Arenas Castañeda', 'Colaboradora, Lingüista, Traducción y Voz de Tany', Color(0xFF14B8A6)),
+  ('Daniela Alvarado Isidro', 'Líder de proyecto, Análisis y Programación', Color.fromARGB(255, 15, 218, 120)),
+  ('Karla Jazmín Calderón Hernández', 'Diseño y Programación', Color.fromARGB(250, 84, 6, 253)),
+  ('Oliver Macias Fernández', 'Programación, Producción y Backend', Color.fromARGB(251, 18, 6, 253)),
+  ('Roberto Carlos Rojas Valadez', 'Análisis y Programación', Color.fromARGB(187, 223, 237, 25)),
+  ('Edgar Baez Santamaria', 'Análisis y Programación', Color.fromARGB(255, 248, 2, 2)),
+  ('Araceli Arenas Castañeda', 'Colaboradora, Lingüista, Traducción y Voz de Tany', Color.fromARGB(255, 231, 5, 235)),
 ];
 
 const _creditos = [
@@ -302,18 +303,7 @@ class _EquipoState extends State<_Equipo> {
                   child: Column(
                     key: ValueKey(_indice),
                     children: [
-                      Container(
-                        width: 86,
-                        height: 86,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: color.withValues(alpha: .16),
-                          border: Border.all(color: color, width: 3),
-                        ),
-                        child: Text(_iniciales(nombre),
-                            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: color)),
-                      ),
+                      _AvatarAnimado(iniciales: _iniciales(nombre), color: color),
                       const SizedBox(height: 8),
                       Text('Integrante ${_indice + 1} de ${_equipo.length}',
                           style: TextStyle(color: tx.textoTenue, fontSize: 12, fontWeight: FontWeight.w700)),
@@ -406,6 +396,110 @@ class _EquipoState extends State<_Equipo> {
           style: TextStyle(color: tx.textoTenue, fontSize: 12.5),
         ),
       ],
+    );
+  }
+}
+
+// Avatar del integrante, igual que la web (.ac-foco-anillo y .ac-foco-iniciales):
+// un anillo con degradado cónico que gira sin parar (4 s por vuelta) y el círculo con las
+// iniciales, que entra con un "pop" (crece, gira un poco y se acomoda).
+class _AvatarAnimado extends StatefulWidget {
+  const _AvatarAnimado({required this.iniciales, required this.color});
+  final String iniciales;
+  final Color color;
+
+  @override
+  State<_AvatarAnimado> createState() => _AvatarAnimadoState();
+}
+
+class _AvatarAnimadoState extends State<_AvatarAnimado> with TickerProviderStateMixin {
+  static const _tam = 108.0;
+  late final AnimationController _giro = AnimationController(vsync: this, duration: const Duration(seconds: 4))
+    ..repeat();
+  late final AnimationController _pop = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))
+    ..forward();
+
+  // ac-pop: 0% escala .6 y -12°, 70% escala 1.06 y 3°, 100% normal
+  late final Animation<double> _escala = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: .6, end: 1.06), weight: 70),
+    TweenSequenceItem(tween: Tween(begin: 1.06, end: 1.0), weight: 30),
+  ]).animate(CurvedAnimation(parent: _pop, curve: Curves.easeOutCubic));
+  late final Animation<double> _angulo = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: -12.0, end: 3.0), weight: 70),
+    TweenSequenceItem(tween: Tween(begin: 3.0, end: 0.0), weight: 30),
+  ]).animate(CurvedAnimation(parent: _pop, curve: Curves.easeOutCubic));
+
+  @override
+  void dispose() {
+    _giro.dispose();
+    _pop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tx = context.tx;
+    final c = widget.color;
+    return SizedBox(
+      width: _tam + 12,
+      height: _tam + 12,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Anillo giratorio (6 px más grande por cada lado, como inset: -6px)
+          RotationTransition(
+            turns: _giro,
+            child: Opacity(
+              opacity: .8,
+              child: Container(
+                width: _tam + 12,
+                height: _tam + 12,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: SweepGradient(
+                    // conic-gradient(var(--t), transparent 40%, var(--t) 70%, transparent)
+                    colors: [c, c.withValues(alpha: 0), c, c.withValues(alpha: 0)],
+                    stops: const [0, .4, .7, 1],
+                    transform: const GradientRotation(-math.pi / 2), // "from 0deg" empieza arriba
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Círculo con las iniciales
+          AnimatedBuilder(
+            animation: _pop,
+            builder: (context, child) => Opacity(
+              opacity: _pop.value.clamp(0.0, 1.0),
+              child: Transform.rotate(
+                angle: _angulo.value * math.pi / 180,
+                child: Transform.scale(scale: _escala.value, child: child),
+              ),
+            ),
+            child: Container(
+              width: _tam,
+              height: _tam,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color.lerp(c, Colors.white, .3)!, c],
+                ),
+                border: Border.all(color: tx.fondo2, width: 4),
+                boxShadow: [
+                  BoxShadow(color: c.withValues(alpha: .55), blurRadius: 30, offset: const Offset(0, 16), spreadRadius: -14),
+                ],
+              ),
+              child: Text(
+                widget.iniciales,
+                style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
